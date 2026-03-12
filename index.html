@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora de Açúcar da Dieta</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f5f5f5;
+padding:40px;
+max-width:800px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+}
+
+.container{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+select,input,button{
+padding:10px;
+margin:5px;
+font-size:16px;
+}
+
+button{
+background:#2c7be5;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1a5fd0;
+}
+
+ul{
+padding-left:20px;
+}
+
+.result{
+margin-top:20px;
+font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Calculadora de Açúcar da Dieta</h1>
+
+<div class="container">
+
+<select id="food"></select>
+
+<input type="number" id="quantity" placeholder="Quantidade (g)">
+
+<button onclick="addFood()">Adicionar alimento</button>
+
+<h3>Alimentos consumidos</h3>
+
+<ul id="list"></ul>
+
+<div class="result">
+<p>Açúcar total: <span id="total">0</span> g</p>
+<p>Açúcar natural: <span id="natural">0</span> g</p>
+<p>Açúcar adicionado: <span id="added">0</span> g</p>
+<p>Classificação: <span id="classification">-</span></p>
+</div>
+
+</div>
+
+<script>
+
+const foods = [
+{name:"Banana", sugar:12, type:"natural"},
+{name:"Maçã", sugar:10, type:"natural"},
+{name:"Laranja", sugar:9, type:"natural"},
+{name:"Manga", sugar:14, type:"natural"},
+{name:"Uva", sugar:16, type:"natural"},
+{name:"Refrigerante", sugar:10.5, type:"added"},
+{name:"Suco industrializado", sugar:9, type:"added"},
+{name:"Chocolate ao leite", sugar:50, type:"added"},
+{name:"Biscoito recheado", sugar:35, type:"added"},
+{name:"Iogurte saborizado", sugar:12, type:"added"}
+];
+
+let addedFoods=[];
+
+const select=document.getElementById("food");
+
+foods.forEach((food,index)=>{
+let option=document.createElement("option");
+option.value=index;
+option.text=food.name;
+select.appendChild(option);
+});
+
+function addFood(){
+
+let index=document.getElementById("food").value;
+let quantity=document.getElementById("quantity").value;
+
+if(quantity<=0)return;
+
+let food=foods[index];
+let sugar=(quantity*food.sugar)/100;
+
+addedFoods.push({
+name:food.name,
+sugar:sugar,
+type:food.type
+});
+
+updateList();
+calculate();
+}
+
+function updateList(){
+
+const list=document.getElementById("list");
+list.innerHTML="";
+
+addedFoods.forEach(food=>{
+let li=document.createElement("li");
+li.innerText=food.name+" - "+food.sugar.toFixed(2)+" g açúcar";
+list.appendChild(li);
+});
+}
+
+function calculate(){
+
+let total=0;
+let natural=0;
+let added=0;
+
+addedFoods.forEach(food=>{
+total+=food.sugar;
+
+if(food.type==="natural"){
+natural+=food.sugar;
+}else{
+added+=food.sugar;
+}
+});
+
+document.getElementById("total").innerText=total.toFixed(2);
+document.getElementById("natural").innerText=natural.toFixed(2);
+document.getElementById("added").innerText=added.toFixed(2);
+
+let classification="";
+
+if(total<=25){
+classification="Excelente";
+}
+else if(total<=50){
+classification="Moderado";
+}
+else if(total<=75){
+classification="Alto";
+}
+else{
+classification="Muito alto";
+}
+
+document.getElementById("classification").innerText=classification;
+}
+
+</script>
+
+</body>
+</html>
